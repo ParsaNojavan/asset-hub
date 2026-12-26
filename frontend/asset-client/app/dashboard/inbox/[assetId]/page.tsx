@@ -1,62 +1,78 @@
-import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, Download, Eye } from "lucide-react";
-import FileHeader from "@/app/components/file-header";
-import FileMetaData from "@/app/components/metadata";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
+import FileHeader from "@/app/components/file-header";
+import FileMetaData from "@/app/components/metadata";
 import { canPreview } from "@/utils/previewableTypes";
 
-export default async function AssetDetailsPage({params} : {params : Promise<{assetId : string}>}) {
-
+export default async function AssetDetailsPage({
+  params,
+}: {
+  params: Promise<{ assetId: string }>;
+}) {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get('accessToken')?.value;
+  const accessToken = cookieStore.get("accessToken")?.value;
 
-  const {assetId} = await params;
-  
-  const res = await apiProxy(`http://localhost:5139/api/asset-details/${assetId}`,{
-    headers : {
-      Authorization : `Bearer ${accessToken}`
+  const { assetId } = await params;
+
+  const res = await apiProxy(
+    `http://localhost:5139/api/asset-details/${assetId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
     }
-  });
+  );
 
   const data = await res.json();
 
   return (
-    <div className="w-full h-full p-6 md:p-10 overflow-y-auto">
+    <div className="relative h-full w-full overflow-y-auto px-4 py-8 sm:px-6 md:px-10">
 
-
-      {/* MAIN INFO */}
-      <div className="w-full max-w-5xl mx-auto">
-
-        <FileHeader file={data}/>
-
-        <div className="border-t border-zinc-800 my-10"></div>
-
-         <div className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start items-center">
-          {/* DOWNLOAD */}
-          <a
-            href={`/api/asset/download/${assetId}`}
-            className="inline-flex justify-center w-48 px-2 py-3 bg-emerald-600 hover:bg-emerald-700 cursor-pointer gap-2 items-center rounded-lg text-white transition">
-            <Download size={20} />
-            Download File
-          </a>
-
-          {canPreview(data.asset.contentType) && (
-
-            <a
-              href={`/api/asset/preview/${assetId}`} target="_blank"
-              className="inline-flex justify-center w-48 px-2 py-3 bg-amber-500 hover:bg-amber-600 cursor-pointer gap-2 items-center rounded-lg text-white transition">
-              <Eye size={20} />
-              Preview File
-            </a>
-          )}
+      <div className="relative z-10 mx-auto w-full max-w-5xl space-y-6">
+        {/* BACK NAVIGATION */}
+        <div>
+          <Link
+            href="/dashboard/inbox"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-zinc-800/80 bg-container/60 text-zinc-400 transition hover:bg-container hover:text-foreground"
+          >
+            <ArrowLeft size={15} />
+          </Link>
         </div>
 
-        <div className="border-t border-zinc-800 my-10"></div>
+        {/* MAIN FILE CARD */}
+        <div className="rounded-3xl border border-zinc-800/80 bg-container/50 p-6 backdrop-blur-sm sm:p-8">
+          <FileHeader file={data} />
 
-        {/* METADATA */}
-        <FileMetaData file={data}/>
-        
+          {/* ACTION BUTTONS */}
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 border-t border-zinc-800/80 pt-8 sm:flex-row sm:justify-start">
+            <a
+              href={`/api/asset/download/${assetId}`}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-medium text-white transition hover:bg-emerald-600 sm:w-auto"
+            >
+              <Download size={18} className="text-white" />
+              <span>Download File</span>
+            </a>
+
+            {canPreview(data.asset.contentType) && (
+              <a
+                href={`/api/asset/preview/${assetId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/15 px-6 py-3 text-sm font-medium text-amber-400 transition hover:bg-amber-500 hover:text-white sm:w-auto"
+              >
+                <Eye size={18} />
+                <span>Preview File</span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* METADATA CARD */}
+        <div className="rounded-3xl border border-zinc-800/80 bg-container/50 p-6 backdrop-blur-sm sm:p-8">
+          <FileMetaData file={data} />
+        </div>
       </div>
     </div>
   );

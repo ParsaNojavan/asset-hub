@@ -11,7 +11,7 @@ export default function UserAvatar({size , urlPath}:{size:number , urlPath : str
 
   const Img = (
     <img
-      src={`https://localhost:7024/${cacheBypassUrl}`}
+      src={`http://localhost:5027/${cacheBypassUrl}`}
       className={`h-${size} w-${size} rounded-full object-cover`}
     />
   );

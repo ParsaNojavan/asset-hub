@@ -3,65 +3,67 @@ import { cookies } from "next/headers";
 import { createIconGetter } from "@/utils/getIcon";
 
 interface File {
-    asset : {
-      id : string,
-      fileName: string,
-      size: number,
-      contentType: string,
-      updatedAt : Date,
-      createdAt : Date,
-    },
-    user : {
-      username : string,
-      imgUrl : string
-      email : string
-    }
+  asset: {
+    id: string;
+    fileName: string;
+    size: number;
+    contentType: string;
+    updatedAt: Date;
+    createdAt: Date;
+  };
+  user?: {
+    username: string;
+    imgUrl: string;
+    email: string;
+  };
 }
 
-export default async function FileHeader({file} : {file : File}) {
+export default async function FileHeader({ file }: { file: File }) {
+  const cookieStore = await cookies();
+  const iconPack = cookieStore.get("iconPack")?.value || "default";
 
-    const cookieStore = await cookies();
-    const iconPack = cookieStore.get("iconPack")?.value || "default";
+  const getIcon = createIconGetter({
+    server: () => iconPack,
+  });
 
-      const getIcon = createIconGetter({
-        server: () => iconPack
-      });
+  return (
+    <div className="flex flex-col md:flex-row md:items-center gap-5">
+      {/* Icon */}
+      <div className="shrink-0">
+        <Image
+          src={getIcon(file.asset.contentType)}
+          alt={file.asset.fileName}
+          width={72}
+          height={72}
+          className="object-contain drop-shadow-lg"
+        />
+      </div>
 
-    return (
-        
-        <div className="flex flex-col md:flex-row md:items-center gap-6">
+      {/* File info */}
+      <div className="flex flex-col min-w-0">
+        <h1 className="text-xl md:text-2xl font-semibold text-[header-text-color] break-words">
+          {file.asset.fileName}
+        </h1>
 
-          {/* Icon */}
-          <div>
-            <Image
-              src={getIcon(file.asset.contentType)}
-              alt={file.asset.fileName}
-              width={90}
-              height={90}
-              className="drop-shadow-lg"
+        <p className="text-sm text-zinc-400 mt-1">
+          {file.asset.contentType} •{" "}
+          {(file.asset.size / (1024 * 1024)).toFixed(2)} MB
+        </p>
+
+        {/* Owner */}
+        {file.user && (
+          <div className="flex items-center gap-2.5 mt-3">
+            <img
+              src={`http://localhost:5027/${file.user.imgUrl}`}
+              alt={file.user.username}
+              className="rounded-full w-7 h-7 object-cover bg-zinc-800"
             />
+            <span className="text-sm text-[small-text-color]">
+              {file.user.username}
+            </span>
           </div>
-
-          {/* File info */}
-          <div className="flex flex-col">
-            <h1 className="text-2xl md:text-3xl font-semibold text-[header-text-color]">
-              {file.asset.fileName}
-            </h1>
-
-            <p className="text-zinc-400 mt-1">
-              {file.asset.contentType} • {(file.asset.size / (1024 * 1024)).toFixed(2)} Mb
-            </p>
-
-            {/* Owner */}
-            <div className="flex items-center gap-3 mt-4">
-              <img
-                src={`https://localhost:7024/${file.user.imgUrl}`}
-                alt={file.user.username}
-                className="rounded-full w-8 h-8 object-cover"
-              />
-              <span className="text-[small-text-color]">{file.user.username}</span>
-            </div>
-          </div>
-        </div>
-    );
+        )}
+      </div>
+    </div>
+  );
 }

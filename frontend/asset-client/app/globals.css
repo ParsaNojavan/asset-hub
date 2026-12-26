@@ -1,52 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b; 
-  --foreground: #f4f4f5; 
-  --container: #18181B;
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --container: #18181b;
   --text-color: #e4e4e7;
-  --placeholder-color: #52525b;
-  --small-text-color: #d4d4d8;
-  --header-text-color: #f4f4f5;
+  --placeholder-color: #71717a;
+  --small-text-color: #a1a1aa;
+  --header-text-color: #fafafa;
   --table-text-color: #a1a1aa;
   --icon-color: #a1a1aa;
+  --border-color: #27272a;
 }
 
 html.light {
-  --background: #fafafa;
-  --foreground: #18181b;
-  --container: #F4F4F5;
-  --text-color : #27272a;
+  --background: #f8fafc;
+  --foreground: #09090b;
+  --container: #ffffff;
+  --text-color: #18181b;
   --placeholder-color: #a1a1aa;
-  --small-text-color: #3f3f46;
-  --header-text-color: #18181b;
-  --table-text-color: #fafafa;
-  --icon-color: #52525b;
+  --small-text-color: #52525b;
+  --header-text-color: #09090b;
+  --table-text-color: #52525b;
+  --icon-color: #71717a;
+  --border-color: #e4e4e7;
 }
 
 html.dark {
   --background: #09090b;
   --foreground: #f4f4f5;
-  --container: #18181B;
+  --container: #18181b;
   --text-color: #e4e4e7;
-  --placeholder-color: #52525b;
-  --small-text-color: #d4d4d8;
-  --header-text-color: #f4f4f5;
+  --placeholder-color: #71717a;
+  --small-text-color: #a1a1aa;
+  --header-text-color: #fafafa;
   --table-text-color: #a1a1aa;
   --icon-color: #a1a1aa;
+  --border-color: #27272a;
 }
 
 @media (prefers-color-scheme: light) {
   html.system {
-  --background: #fafafa;
-  --foreground: #18181b;
-  --container: #F4F4F5;
-  --text-color : #27272a;
-  --placeholder-color: #a1a1aa;
-  --small-text-color: #3f3f46;
-  --header-text-color: #18181b;
-  --table-text-color: #fafafa;
-  --icon-color: #52525b;
+    --background: #f8fafc;
+    --foreground: #09090b;
+    --container: #ffffff;
+    --text-color: #18181b;
+    --placeholder-color: #a1a1aa;
+    --small-text-color: #52525b;
+    --header-text-color: #09090b;
+    --table-text-color: #52525b;
+    --icon-color: #71717a;
+    --border-color: #e4e4e7;
   }
 }
 
@@ -54,13 +58,14 @@ html.dark {
   html.system {
     --background: #09090b;
     --foreground: #f4f4f5;
-    --container: #18181B;
+    --container: #18181b;
     --text-color: #e4e4e7;
-    --placeholder-color: #52525b;
-    --small-text-color: #d4d4d8;
-    --header-text-color: #f4f4f5;
+    --placeholder-color: #71717a;
+    --small-text-color: #a1a1aa;
+    --header-text-color: #fafafa;
     --table-text-color: #a1a1aa;
     --icon-color: #a1a1aa;
+    --border-color: #27272a;
   }
 }
 
@@ -74,10 +79,69 @@ html.dark {
   --color-header-text-color: var(--header-text-color);
   --color-table-text-color: var(--table-text-color);
   --color-icon-color: var(--icon-color);
-  
+  --color-border-color: var(--border-color);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* =========================================================
+   LIGHT MODE FIXES FOR HARDCODED DARK ZINC CLASSES
+   ========================================================= */
+html.light [class*="border-zinc-800"],
+html.light [class*="border-zinc-700"] {
+  border-color: #e4e4e7 !important;
+}
+
+html.light [class*="divide-zinc-800"] > :not(:last-child) {
+  border-color: #f4f4f5 !important;
+}
+
+html.light thead[class*="bg-zinc-900"] {
+  background-color: #f4f4f5 !important;
+  color: #52525b !important;
+}
+
+html.light [class*="bg-zinc-900/"],
+html.light [class*="bg-zinc-950/"] {
+  background-color: #f4f4f5 !important;
+}
+
+html.light tr[class*="hover:bg-zinc-900"]:hover {
+  background-color: #fafafa !important;
+}
+
+html.light [class*="shadow-black"] {
+  --tw-shadow-color: rgb(0 0 0 / 0.06) !important;
+}
+
+@media (prefers-color-scheme: light) {
+  html.system [class*="border-zinc-800"],
+  html.system [class*="border-zinc-700"] {
+    border-color: #e4e4e7 !important;
+  }
+
+  html.system [class*="divide-zinc-800"] > :not(:last-child) {
+    border-color: #f4f4f5 !important;
+  }
+
+  html.system thead[class*="bg-zinc-900"] {
+    background-color: #f4f4f5 !important;
+    color: #52525b !important;
+  }
+
+  html.system [class*="bg-zinc-900/"],
+  html.system [class*="bg-zinc-950/"] {
+    background-color: #f4f4f5 !important;
+  }
+
+  html.system tr[class*="hover:bg-zinc-900"]:hover {
+    background-color: #fafafa !important;
+  }
+
+  html.system [class*="shadow-black"] {
+    --tw-shadow-color: rgb(0 0 0 / 0.06) !important;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {

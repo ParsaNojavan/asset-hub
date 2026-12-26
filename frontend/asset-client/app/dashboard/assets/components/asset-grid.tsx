@@ -3,7 +3,14 @@
 import { useMemo, useState } from "react";
 import { createIconGetter } from "@/utils/getIcon";
 import Link from "next/link";
-import { Share2, Trash2, Download, Pen, Edit } from "lucide-react";
+import {
+  Share2,
+  Trash2,
+  Download,
+  Edit,
+  AlertTriangle,
+  Loader2,
+} from "lucide-react";
 import Modal from "@/app/components/modal";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -23,16 +30,19 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
         if (typeof document === "undefined") return "default";
         const value = `; ${document.cookie}`;
         const parts = value.split(`; iconPack=`);
-        if (parts.length === 2) return parts.pop()?.split(";").shift() || "default";
+        if (parts.length === 2)
+          return parts.pop()?.split(";").shift() || "default";
         return "default";
-      }
+      },
     });
-  }, []); 
+  }, []);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [renameOpen , setRenameOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
 
   const openDelete = (asset: Asset) => {
     setSelectedAsset(asset);
@@ -44,10 +54,63 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
     setShareOpen(true);
   };
 
-  const openRename = (asset : Asset) => {
+  const openRename = (asset: Asset) => {
     setSelectedAsset(asset);
     setRenameOpen(true);
-  }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedAsset) return;
+    try {
+      setIsDeleting(true);
+      const res = await fetch(
+        `http://localhost:3000/api/asset/delete/${selectedAsset.id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      if (!res.ok) {
+        toast.error("Failed to delete asset");
+        return;
+      }
+
+      toast.success("Asset deleted successfully");
+      setDeleteOpen(false);
+      router.refresh();
+    } catch {
+      toast.error("Server error");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!selectedAsset) return;
+    try {
+      setIsSharing(true);
+      const res = await fetch(
+        `http://localhost:3000/api/asset/share/${selectedAsset.id}`,
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
+
+      if (!res.ok) {
+        toast.error("Failed to share the asset");
+        return;
+      }
+
+      toast.success("Asset shared successfully");
+      setShareOpen(false);
+    } catch {
+      toast.error("Server error");
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   return (
     <>
@@ -55,18 +118,17 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-8">
         {assets.map((file) => (
           <div key={file.id} className="flex flex-col items-center group">
-
             {/* LINK (Icon + Name) */}
             <Link
               href={`/dashboard/assets/${file.id}`}
               className="flex flex-col items-center cursor-pointer transition-transform group-hover:scale-105"
             >
-              <img 
-                src={getIcon(file.contentType)} 
+              <img
+                src={getIcon(file.contentType)}
                 alt="file icon"
-                width={50} 
+                width={50}
                 height={50}
-                className="text-zinc-400 object-contain" 
+                className="text-zinc-400 object-contain"
               />
 
               <span className="text-sm text-[small-text-color] mt-2 text-center w-24 truncate">
@@ -76,7 +138,6 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
 
             {/* ACTION BUTTONS */}
             <div className="flex gap-2 mt-2 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity bg-zinc-800/80 backdrop-blur-md p-1.5 rounded-lg border border-zinc-700/50">
-              
               <button
                 onClick={() => openShare(file)}
                 className="p-1 hover:bg-zinc-600 rounded text-zinc-400 hover:text-white cursor-pointer"
@@ -98,109 +159,114 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
                 <Edit size={14} />
               </button>
 
-
               <button
                 onClick={() => openDelete(file)}
                 className="p-1 hover:bg-red-500/80 rounded text-zinc-400 hover:text-white cursor-pointer"
               >
                 <Trash2 size={14} />
               </button>
-
             </div>
           </div>
         ))}
       </div>
 
       {/* DELETE MODAL */}
-      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Asset">
-        <div className="flex flex-col gap-6">
-          <h4 className="text-foreground text-base font-medium">
-            Delete {selectedAsset?.fileName}?
-          </h4>
-          <span className="text-zinc-500 text-sm">
-            This action cannot be undone. This asset will be deleted permanently.
-          </span>
+      <Modal
+        open={deleteOpen}
+        onClose={() => !isDeleting && setDeleteOpen(false)}
+        title="Delete Asset"
+      >
+        <div className="flex flex-col gap-5">
+          <div className="flex items-start gap-3.5 rounded-xl border border-red-500/20 bg-red-500/5 p-4">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-500">
+              <AlertTriangle size={18} />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <h4 className="truncate text-sm font-semibold text-foreground">
+                Delete {selectedAsset?.fileName}?
+              </h4>
+              <p className="text-xs leading-relaxed text-zinc-400">
+                This action cannot be undone. This asset will be deleted
+                permanently.
+              </p>
+            </div>
+          </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-zinc-800/80 pt-4 sm:flex-row sm:justify-end">
             <button
-              onClick={async () => {
-                await fetch(`http://localhost:3000/api/asset/delete/${selectedAsset?.id}`, {
-                  method: "DELETE",
-                  credentials: "include",
-                });
-
-                setDeleteOpen(false);
-                router.refresh();
-              }}
-              className="px-4 py-2 cursor-pointer rounded bg-red-600 hover:bg-red-700 text-white text-sm"
+              type="button"
+              disabled={isDeleting}
+              onClick={() => setDeleteOpen(false)}
+              className="cursor-pointer rounded-lg border border-zinc-800 px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white disabled:opacity-50"
             >
-              Yes, Delete
+              Cancel
             </button>
 
             <button
-              onClick={() => setDeleteOpen(false)}
-              className="px-4 py-2 rounded cursor-pointer border border-zinc-700 text-[text-color] hover:bg-zinc-800 text-sm"
+              type="button"
+              disabled={isDeleting}
+              onClick={handleDelete}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
             >
-              Cancel
+              {isDeleting && <Loader2 size={15} className="animate-spin" />}
+              <span>{isDeleting ? "Deleting..." : "Yes, Delete"}</span>
             </button>
           </div>
         </div>
       </Modal>
 
       {/* SHARE MODAL */}
-      <Modal open={shareOpen} onClose={() => setShareOpen(false)} title="Share Asset">
-        <div className="flex flex-col gap-6">
-          <h4 className="text-forground text-base font-medium">
-            Start streaming {selectedAsset?.fileName}?
-          </h4>
-          <span className="text-zinc-500 text-sm">
-            You can add users later.
-          </span>
+      <Modal
+        open={shareOpen}
+        onClose={() => !isSharing && setShareOpen(false)}
+        title="Share Asset"
+      >
+        <div className="flex flex-col gap-5">
+          <div className="flex items-start gap-3.5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+              <Share2 size={18} />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <h4 className="truncate text-sm font-semibold text-foreground">
+                Share {selectedAsset?.fileName}?
+              </h4>
+              <p className="text-xs leading-relaxed text-zinc-400">
+                This will add the file to your Outbox so you can invite and
+                manage users anytime.
+              </p>
+            </div>
+          </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
-            <button 
-            onClick={async () => {
-                try {
-                  const res = await fetch(`http://localhost:3000/api/asset/share/${selectedAsset?.id}`, {
-                  method: "POST",
-                  credentials: "include",
-                });
-
-                if (!res.ok) {
-                    toast.error("Failed to share the asset");
-                    return;
-                  }
-
-                  toast.success("Asset shared successfully");
-                  setShareOpen(false);
-                }catch{
-                  toast.error("Server error");
-                }
-                finally {
-                  setShareOpen(false);
-                }
-              }}
-            className="px-4 py-2 rounded cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-sm">
-              Yes, Share
+          <div className="flex flex-col-reverse gap-2.5 border-t border-zinc-800/80 pt-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              disabled={isSharing}
+              onClick={() => setShareOpen(false)}
+              className="cursor-pointer rounded-lg border border-zinc-800 px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white disabled:opacity-50"
+            >
+              Cancel
             </button>
 
             <button
-              onClick={() => setShareOpen(false)}
-              className="px-4 py-2 rounded cursor-pointer border border-zinc-700 text-[text-color] hover:bg-zinc-800 text-sm"
+              type="button"
+              disabled={isSharing}
+              onClick={handleShare}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
             >
-              Cancel
+              {isSharing && <Loader2 size={15} className="animate-spin" />}
+              <span>{isSharing ? "Sharing..." : "Yes, Share"}</span>
             </button>
           </div>
         </div>
       </Modal>
 
-      {/* rename modal */}
-        <RenameModal
-            open={renameOpen}
-            onClose={()=>setRenameOpen(false)}
-            Id={selectedAsset?.id}
-            endpoint="http://localhost:3000/api/asset/rename"
-        />
+      {/* RENAME MODAL */}
+      <RenameModal
+        open={renameOpen}
+        onClose={() => setRenameOpen(false)}
+        Id={selectedAsset?.id}
+        endpoint="http://localhost:3000/api/asset/rename"
+      />
     </>
   );
 }

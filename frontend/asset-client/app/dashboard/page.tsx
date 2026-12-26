@@ -1,7 +1,44 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, BarChart3, Users } from "lucide-react";
+import Link from "next/link";
+import {
+  FolderKanban,
+  Inbox,
+  Send,
+  Settings,
+  Sparkles,
+  UploadCloud,
+  ArrowUpRight,
+  ShieldCheck,
+} from "lucide-react";
+
+const quickCards = [
+  {
+    href: "/dashboard/assets",
+    icon: FolderKanban,
+    title: "Asset Management",
+    badge: "Files & Folders",
+    description:
+      "Upload, organize, rename, and manage all your files and folders in one fast workspace.",
+  },
+  {
+    href: "/dashboard/inbox",
+    icon: Inbox,
+    title: "Shared With Me",
+    badge: "Inbox",
+    description:
+      "Access files and folders that teammates or other users have securely shared with you.",
+  },
+  {
+    href: "/dashboard/outbox",
+    icon: Send,
+    title: "Shared By Me",
+    badge: "Outbox",
+    description:
+      "Manage your shared assets, control user permissions, and revoke access anytime.",
+  },
+];
 
 export default function DashboardHome() {
   const [loaded, setLoaded] = useState(false);
@@ -11,85 +48,101 @@ export default function DashboardHome() {
   }, []);
 
   return (
-    <div
-      className={`flex justify-center transition-all duration-700 ${loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+    <div className="relative flex min-h-[calc(100vh-5rem)] justify-center overflow-hidden px-4 py-10 sm:px-8">
+      {/* Subtle Ambient Emerald Glow */}
+      <div className="pointer-events-none absolute -top-24 left-1/2 h-[340px] w-[620px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[120px]" />
+
+      <div
+        className={`relative z-10 w-full max-w-6xl transition-all duration-700 ease-out ${
+          loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
         }`}
-    >
-      <div className="p-8 max-w-6xl w-full text-center">
-
-        {/* Title */}
-        <h1 className="text-3xl font-bold text-foreground mb-3">
-          Welcome to AssetHub
-        </h1>
-
-        <p className="text-zinc-400 max-w-2xl mx-auto">
-          Manage your assets, generate powerful reports, and keep everything
-          organized in one place. Use the tools below to get started quickly.
-        </p>
-
-        {/* Features */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-
-          {/* Card */}
-          <div className="bg-container/50 border border-zinc-800 rounded-xl p-6 transition-all duration-300 delay-150 hover:border-emerald-500 hover:bg-container/80">
-
-            <div className="flex flex-col items-center gap-4 mb-4">
-              <div className="p-3 bg-emerald-500/10 rounded-lg">
-                <FileText className="text-emerald-400" size={26} />
-              </div>
-
-              <h2 className="text-lg font-semibold text-forground">
-                Asset Management
-              </h2>
-            </div>
-
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              Easily add, edit, and organize all your assets with a fast and
-              intuitive interface.
-            </p>
-
+      >
+        {/* Welcome Header */}
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-400">
+            <Sparkles size={13} />
+            <span>AssetHub Workspace</span>
           </div>
 
-          {/* Card */}
-          <div className="bg-container/50 border border-zinc-800 rounded-xl p-6 transition-all duration-300 delay-150 hover:border-emerald-500 hover:bg-container/80">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            Welcome to <span className="text-emerald-500">AssetHub</span>
+          </h1>
 
-            <div className="flex flex-col items-center gap-4 mb-4">
-              <div className="p-3 bg-emerald-500/10 rounded-lg">
-                <BarChart3 className="text-emerald-400" size={26} />
-              </div>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
+            Manage your assets, collaborate with your team, and keep everything
+            organized and secure in one place.
+          </p>
 
-              <h2 className="text-lg font-semibold text-foreground">
-                Analytics & Reports
-              </h2>
-            </div>
+          {/* Primary Quick Actions */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/dashboard/assets"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-600"
+            >
+              <UploadCloud size={16} className="text-white" />
+              <span>Open My Assets</span>
+            </Link>
 
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              Get clear insights into your assets with powerful analytics and
-              easy‑to‑read reports.
-            </p>
-
+            <Link
+              href="/dashboard/setting"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-container/60 px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-emerald-500/40 hover:bg-container"
+            >
+              <Settings size={16} className="text-emerald-400" />
+              <span>Workspace Settings</span>
+            </Link>
           </div>
+        </div>
 
-          {/* Card */}
-          <div className="bg-container/50 border border-zinc-800 rounded-xl p-6 transition-all duration-300 delay-150 hover:border-emerald-500 hover:bg-container/80">
+        {/* Interactive Feature / Navigation Cards */}
+        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {quickCards.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.title}
+                href={item.href}
+                style={{ transitionDelay: `${idx * 90}ms` }}
+                className={`group relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-container/50 p-6 text-left backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:border-emerald-500/40 hover:bg-container/80 hover:shadow-xl hover:shadow-emerald-500/5 ${
+                  loaded
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-4"
+                }`}
+              >
+                {/* Top Hover Highlight */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-            <div className="flex flex-col items-center gap-4 mb-4">
-              <div className="p-3 bg-emerald-500/10 rounded-lg">
-                <Users className="text-emerald-400" size={26} />
-              </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 transition duration-300 group-hover:scale-105 group-hover:bg-emerald-500/15">
+                    <Icon size={23} />
+                  </div>
 
-              <h2 className="text-lg font-semibold text-foreground">
-                Team Collaboration
-              </h2>
-            </div>
+                  <span className="rounded-full border border-zinc-800 bg-zinc-950/50 px-2.5 py-1 text-[10px] font-medium text-zinc-400">
+                    {item.badge}
+                  </span>
+                </div>
 
-            <p className="text-zinc-400 text-sm leading-relaxed">
-              Collaborate with your team, manage permissions, and keep everyone
-              aligned with shared asset data.
-            </p>
+                <div className="mt-6 flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-foreground">
+                    {item.title}
+                  </h2>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-zinc-500 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-400"
+                  />
+                </div>
 
-          </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                  {item.description}
+                </p>
+              </Link>
+            );
+          })}
+        </div>
 
+        {/* Bottom Subtle Security Note */}
+        <div className="mt-10 flex items-center justify-center gap-2 text-xs text-zinc-500">
+          <ShieldCheck size={14} className="text-emerald-500" />
+          <span>Your files and shared links are protected with access control.</span>
         </div>
       </div>
     </div>

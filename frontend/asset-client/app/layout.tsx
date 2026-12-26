@@ -71,17 +71,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
 
       <body className="min-h-full flex flex-col">
+        {children}
+
         <Toaster
           position="top-center"
+          containerClassName="!z-[99999]"
+          containerStyle={{
+            zIndex: 99999,
+          }}
           toastOptions={{
             style: {
-              background: "#333",
-              color: "#fff",
-              border: "1px solid #333",
+              background: "#18181b",
+              color: "#f4f4f5",
+              border: "1px solid #27272a",
             },
           }}
         />
-        {children}
       </body>
     </html>
   );

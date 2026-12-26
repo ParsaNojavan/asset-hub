@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import Modal from "@/app/components/modal";
 import { toast, Toaster } from "react-hot-toast";
 
@@ -43,22 +44,18 @@ const ChangePassword = ({ open, onClose }: ModalProps) => {
       if (!res.ok) {
         const text = await res.json();
         toast.error(text.Message || "Failed to change password");
-        setLoading(false);
         return;
       }
 
       toast.success("Password updated successfully");
-
-      // reset + close
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setLoading(false);
       onClose();
-
     } catch (error) {
       console.error(error);
       toast.error("Server error");
+    } finally {
       setLoading(false);
     }
   };
@@ -67,64 +64,80 @@ const ChangePassword = ({ open, onClose }: ModalProps) => {
     <>
       <Modal open={open} onClose={onClose} title="Change Password">
         <div className="space-y-4">
-
-          <div>
-            <label className="text-sm text-zinc-400">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-zinc-400">
               Current Password
             </label>
             <input
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full mt-1 text-foreground bg-container border border-zinc-800 rounded-md px-3 py-2"
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-zinc-800 bg-container px-3.5 py-2.5 text-sm text-foreground transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
-          <div>
-            <label className="text-sm text-zinc-400">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-zinc-400">
               New Password
             </label>
             <input
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full mt-1 text-foreground bg-container border border-zinc-800 rounded-md px-3 py-2"
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-zinc-800 bg-container px-3.5 py-2.5 text-sm text-foreground transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
-          <div>
-            <label className="text-sm text-zinc-400">
-              Confirm Password
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-zinc-400">
+              Confirm New Password
             </label>
             <input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full mt-1 text-foreground bg-container border border-zinc-800 rounded-md px-3 py-2"
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-zinc-800 bg-container px-3.5 py-2.5 text-sm text-foreground transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="w-full text-white bg-emerald-600 hover:bg-emerald-500 py-2 rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? "Updating..." : "Update Password"}
-          </button>
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={loading}
+              className="cursor-pointer rounded-xl border border-zinc-800 px-4 py-2 text-sm font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+            >
+              Cancel
+            </button>
 
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={loading}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 text-sm font-medium text-white shadow-lg transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading && (
+                <Loader2 size={15} className="animate-spin text-white" />
+              )}
+              <span>{loading ? "Updating..." : "Update Password"}</span>
+            </button>
+          </div>
         </div>
       </Modal>
 
-      {/* toast inside modal portal */}
       <Toaster
-         position="top-center"
-           toastOptions={{
-              style: {
-                background: "#333",
-                color: "#fff",
-                border: "1px solid #333",
-              },
-          }}/>
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: "#18181b",
+            color: "#f4f4f5",
+            border: "1px solid #27272a",
+          },
+        }}
+      />
     </>
   );
 };

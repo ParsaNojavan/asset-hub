@@ -1,29 +1,49 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight, Folder } from "lucide-react";
 import Link from "next/link";
 
-export function BreadcrumbBar({ breadcrumbs,parentId } : {breadcrumbs : string[],parentId:string}) {
+interface BreadcrumbBarProps {
+  breadcrumbs: string[];
+  parentId?: string | null;
+}
 
+export function BreadcrumbBar({ breadcrumbs, parentId }: BreadcrumbBarProps) {
   return (
-    <div className="flex items-center gap-4 text-sm text-zinc-400">
-          {parentId && (
-            <Link
-            href={`http://localhost:3000/dashboard/assets?folderId=${parentId}`}
-            className="p-2 rounded hover:bg-zinc-800 cursor-pointer">
-            <ArrowLeft size={18} />
-            </Link>
-          )}    
+    <div className="flex flex-wrap items-center gap-2.5 text-sm">
+      {parentId && (
+        <Link
+          href={`/dashboard/assets?folderId=${parentId}`}
+          title="Go back"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-zinc-800/80 bg-container/60 text-zinc-400 transition hover:bg-container hover:text-foreground"
+        >
+          <ArrowLeft size={16} />
+        </Link>
+      )}
 
-          <div className="flex items-center gap-2 flex-wrap">
-            {breadcrumbs.map((crumb, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <span className="text-[small-text-color]">{crumb}</span>
-                {i !== breadcrumbs.length - 1 && (
-                  <span className="text-zinc-500">&gt;</span>
-                )}
-              </div>
-            ))}
-          </div>
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-1.5 rounded-xl border border-zinc-800/80 bg-container/50 px-3.5 py-2"
+      >
+        {breadcrumbs.map((crumb, i) => {
+          const isLast = i === breadcrumbs.length - 1;
+          return (
+            <div key={`${crumb}-${i}`} className="flex items-center gap-1.5">
+              <span
+                className={
+                  isLast
+                    ? "font-medium text-foreground"
+                    : "text-zinc-400"
+                }
+              >
+                {crumb}
+              </span>
 
-        </div>
-  )
+              {!isLast && (
+                <ChevronRight size={14} className="shrink-0 text-zinc-600" />
+              )}
+            </div>
+          );
+        })}
+      </nav>
+    </div>
+  );
 }

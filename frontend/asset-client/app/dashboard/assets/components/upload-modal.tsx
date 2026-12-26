@@ -2,7 +2,7 @@
 
 import { useState, useRef, DragEvent, ChangeEvent } from "react";
 import Modal from "@/app/components/modal";
-import { UploadCloud, File, X, Loader2 } from "lucide-react";
+import { UploadCloud, FileText, X, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
@@ -13,14 +13,27 @@ interface UploadModalProps {
   folderPath: string;
 }
 
-export default function UploadModal({ open, onClose, folderId,folderPath }: UploadModalProps) {
+function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export default function UploadModal({
+  open,
+  onClose,
+  folderId,
+  folderPath,
+}: UploadModalProps) {
   const [file, setFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const router = useRouter();
 
   const handleClose = () => {
     setFile(null);
+    setIsDragging(false);
     setIsUploading(false);
     onClose();
   };
@@ -32,6 +45,8 @@ export default function UploadModal({ open, onClose, folderId,folderPath }: Uplo
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    setIsDragging(false);
+    if (isUploading) return;
     const f = e.dataTransfer.files?.[0] || null;
     setFile(f);
   };
@@ -41,13 +56,12 @@ export default function UploadModal({ open, onClose, folderId,folderPath }: Uplo
     setIsUploading(true);
 
     const safeFolderPath = folderPath ?? "";
-
     const fullPath =
-  safeFolderPath === "" 
-    ? file.name 
-    : safeFolderPath.endsWith("/")
-        ? safeFolderPath + file.name
-        : safeFolderPath + "/" + file.name;
+      safeFolderPath === ""
+        ? file.name
+        : safeFolderPath.endsWith("/")
+          ? safeFolderPath + file.name
+          : safeFolderPath + "/" + file.name;
 
     try {
       const formData = new FormData();
@@ -58,43 +72,53 @@ export default function UploadModal({ open, onClose, folderId,folderPath }: Uplo
       const res = await fetch("/api/asset/upload", {
         method: "POST",
         body: formData,
-        credentials: "include"
+        credentials: "include",
       });
 
       if (!res.ok) {
         toast.error("Upload failed");
-        handleClose();
+        setIsUploading(false);
         return;
       }
 
+      toast.success("File uploaded successfully");
       handleClose();
-      router.refresh(); 
-
-    } catch (err) {
-        toast.error("Upload failed");
-        handleClose();
-        return;
+      router.refresh();
+    } catch {
+      toast.error("Upload failed");
+      setIsUploading(false);
     }
-
-    setIsUploading(false);
   };
 
   if (!open) return null;
 
   return (
     <Modal open={open} onClose={handleClose} title="Upload File">
-      <div className="flex flex-col gap-6">
-
+      <div className="flex flex-col gap-5">
         {/* Drop Zone */}
         <div
           onDrop={handleDrop}
-          onDragOver={(e) => e.preventDefault()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!isUploading) setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
           onClick={() => !isUploading && inputRef.current?.click()}
-          className="border cursor-pointer border-zinc-700 border-dashed rounded-xl p-10 flex flex-col items-center justify-center text-center bg-container hover:bg-zinc-800/50 transition"
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center transition-colors ${
+            isDragging
+              ? "border-emerald-500 bg-emerald-500/5"
+              : "border-zinc-700 bg-container hover:border-zinc-600 hover:bg-zinc-900/50"
+          } ${isUploading ? "pointer-events-none opacity-60" : ""}`}
         >
-          <UploadCloud size={40} className="text-zinc-400 mb-3" />
-          <p className="text-[text-color] text-sm">Drag & Drop your file here</p>
-          <p className="text-zinc-600 text-xs mt-1">or click to browse</p>
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-800/80 text-zinc-300">
+            <UploadCloud size={22} />
+          </div>
+          <p className="text-sm font-medium text-[text-color]">
+            Drag & drop your file here
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            or click to browse from your device
+          </p>
 
           <input
             ref={inputRef}
@@ -107,49 +131,60 @@ export default function UploadModal({ open, onClose, folderId,folderPath }: Uplo
 
         {/* Selected File */}
         {file && (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 space-y-3">
-            <h4 className="text-sm text-zinc-400">Selected File</h4>
-
-            <div className="flex items-center justify-between p-2 bg-zinc-800 rounded-md">
-              <div className="flex items-center gap-3">
-                <File size={18} className="text-zinc-400" />
-                <span className="text-sm text-zinc-300 truncate max-w-[200px]">
-                  {file.name}
-                </span>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-emerald-500">
+                <FileText size={18} />
               </div>
-
-              {!isUploading ? (
-                <button
-                  onClick={() => setFile(null)}
-                  className="text-zinc-500 hover:text-red-500 cursor-pointer"
-                >
-                  <X size={16} />
-                </button>
-              ) : (
-                <Loader2 size={18} className="animate-spin text-zinc-400" />
-              )}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-zinc-200">
+                  {file.name}
+                </p>
+                <p className="text-xs text-zinc-500">
+                  {formatFileSize(file.size)}
+                </p>
+              </div>
             </div>
+
+            {!isUploading ? (
+              <button
+                type="button"
+                onClick={() => setFile(null)}
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-red-500"
+              >
+                <X size={15} />
+              </button>
+            ) : (
+              <Loader2 size={18} className="shrink-0 animate-spin text-emerald-500" />
+            )}
           </div>
         )}
 
         {/* Buttons */}
-        <div className="flex justify-end gap-3">
+        <div className="flex items-center justify-end gap-2.5 border-t border-zinc-800/80 pt-4">
           <button
+            type="button"
             onClick={handleClose}
             disabled={isUploading}
-            className="px-4 py-2 cursor-pointer text-sm rounded-md border border-zinc-700 text-[text-color] hover:bg-zinc-800 hover:text-white"
+            className="cursor-pointer rounded-lg border border-zinc-800 px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white disabled:opacity-50"
           >
             Cancel
           </button>
 
           <button
+            type="button"
             onClick={handleUpload}
             disabled={!file || isUploading}
-            className="px-4 py-2 cursor-pointer text-sm rounded-md bg-emerald-600 hover:bg-emerald-700 text-white disabled:bg-zinc-700 disabled:text-zinc-500"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
           >
             {isUploading ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : "Upload"}
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                <span>Uploading...</span>
+              </>
+            ) : (
+              <span>Upload</span>
+            )}
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
@@ -15,7 +16,7 @@ export async function PUT(req: Request) {
     console.log(body)
 
 
-    const res = await apiProxy('http://localhost:5139/api/folder/rename', {
+    const res = await apiProxy(`${API_BASE_URL}/api/folder/rename`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

@@ -1,4 +1,4 @@
-import { Send } from "lucide-react";
+import { API_BASE_URL } from "../../../lib/config";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
 import OutboxGrid from "@/app/dashboard/outbox/components/outbox-grid";
@@ -15,12 +15,13 @@ export default async function OutboxPage({
   const page = Number((await searchParams).page ?? "1") || 1;
 
   const result = await apiProxy(
-    `http://localhost:5139/api/share-details/outbox?page=${page}`,
+    `${API_BASE_URL}/api/share-details/outbox?page=${page}`,
     {
       method: "GET",
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
+      cache: "no-store",
     }
   );
 
@@ -42,7 +43,6 @@ export default async function OutboxPage({
               access.
             </p>
           </div>
-
         </div>
 
         {/* FILES GRID */}

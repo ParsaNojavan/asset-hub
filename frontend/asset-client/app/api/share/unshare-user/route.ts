@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import apiProxy from "@/lib/apiProxy";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -13,7 +14,7 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const backendRes = await apiProxy("http://localhost:5139/api/shares/unshare", {
+    const backendRes = await apiProxy(`${API_BASE_URL}/api/shares/unshare`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",

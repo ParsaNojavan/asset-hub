@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { cookies } from "next/headers";
 import { createIconGetter } from "@/utils/getIcon";
+import { SmartImage } from "@/app/components/SmartImage";
 
 interface File {
   asset: {
@@ -53,9 +54,12 @@ export default async function FileHeader({ file }: { file: File }) {
         {/* Owner */}
         {file.user && (
           <div className="flex items-center gap-2.5 mt-3">
-            <img
-              src={`http://localhost:5027/${file.user.imgUrl}`}
+            <SmartImage
+              src={file.user.imgUrl}
               alt={file.user.username}
+              fallbackText={file.user.username}
+              width={28}
+              height={28}
               className="rounded-full w-7 h-7 object-cover bg-zinc-800"
             />
             <span className="text-sm text-[small-text-color]">

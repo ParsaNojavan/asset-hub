@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { Camera, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import Modal from "@/app/components/modal";
+import { SmartImage } from "@/app/components/SmartImage";
 import { useAuthStore } from "@/app/stores/auth-store";
 
 interface ModalProps {
@@ -16,20 +17,41 @@ export default function EditProfileModal({ open, onClose }: ModalProps) {
   const setUser = useAuthStore((s) => s.setUser);
 
   const [name, setName] = useState(user?.userName ?? "");
-  const [avatarPreview, setAvatarPreview] = useState(
-    `http://localhost:5027/${user?.imgUrl}`
-  );
+  const [avatarPreview, setAvatarPreview] = useState<string>(user?.imgUrl ?? "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setName(user?.userName ?? "");
+    setAvatarPreview(user?.imgUrl ?? "");
+    setAvatarFile(null);
+  }, [open, user?.userName, user?.imgUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
+    };
+  }, []);
 
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setAvatarFile(file);
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = null;
+    }
+
     const previewUrl = URL.createObjectURL(file);
+    blobUrlRef.current = previewUrl;
+    setAvatarFile(file);
     setAvatarPreview(previewUrl);
   }
 
@@ -53,8 +75,15 @@ export default function EditProfileModal({ open, onClose }: ModalProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Update failed");
 
-      if (user && name) {
-        setUser({ ...user, userName: name });
+      const nextImgUrl =
+        data?.imgUrl ?? data?.user?.imgUrl ?? user?.imgUrl ?? "";
+
+      if (user) {
+        setUser({
+          ...user,
+          userName: name || user.userName,
+          imgUrl: nextImgUrl,
+        });
       }
 
       toast.success("Profile updated successfully");
@@ -71,13 +100,14 @@ export default function EditProfileModal({ open, onClose }: ModalProps) {
       <div className="space-y-6">
         {/* Avatar */}
         <div className="flex items-center gap-4">
-          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-emerald-500/30 bg-zinc-800">
-            <img
-              src={avatarPreview}
-              alt="Avatar Preview"
-              className="h-full w-full object-cover"
-            />
-          </div>
+          <SmartImage
+            src={avatarPreview}
+            alt="Avatar Preview"
+            fallbackText={name || user?.userName || user?.email || "U"}
+            width={64}
+            height={64}
+            className="h-16 w-16 shrink-0 rounded-full border border-zinc-700/70 bg-zinc-800 object-cover"
+          />
 
           <input
             type="file"
@@ -91,7 +121,7 @@ export default function EditProfileModal({ open, onClose }: ModalProps) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-emerald-500/40 hover:bg-zinc-800 hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 hover:text-white"
             >
               <span>Change Avatar</span>
             </button>

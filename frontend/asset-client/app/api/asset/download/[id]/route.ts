@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../../lib/config";
 import apiProxy from "@/lib/apiProxy";
 import { access } from "fs";
 import { cookies } from "next/headers";
@@ -15,7 +16,7 @@ export async function GET(req: Request, { params }: any) {
   const fileId = query.id;
 
   const response = await apiProxy(
-    `http://localhost:5139/api/files/download?FileId=${fileId}`
+    `${API_BASE_URL}/api/files/download?FileId=${fileId}`
   );
 
   if (!response.ok) {

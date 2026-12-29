@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../lib/config";
 import AssetGrid from "@/app/dashboard/assets/components/asset-grid";
 import { BreadcrumbBar } from "@/app/components/breadcrumb";
 import { FolderGrid } from "@/app/dashboard/assets/components/folder-grid";
@@ -33,8 +34,8 @@ export default async function MyAssetsPage({ searchParams }: Props) {
   const accessToken = cookieStore.get("accessToken")?.value;
 
   const endpoint = folderId
-    ? `http://localhost:5139/api/folder/${folderId}/contents`
-    : "http://localhost:5139/api/folder/me";
+    ? `${API_BASE_URL}/api/folder/${folderId}/contents`
+    : `${API_BASE_URL}/api/folder/me`;
 
   const res = await apiProxy(endpoint, {
     method: "GET",

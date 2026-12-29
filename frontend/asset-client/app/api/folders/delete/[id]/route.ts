@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../../lib/config";
 import apiProxy from "@/lib/apiProxy";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
@@ -13,7 +14,7 @@ export async function DELETE(request:NextRequest, {params}: { params: Promise<{ 
     console.log(id)
 
 
-  const res = await apiProxy(`http://localhost:5139/api/folder/delete/${id}`, {
+  const res = await apiProxy(`${API_BASE_URL}/api/folder/delete/${id}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`

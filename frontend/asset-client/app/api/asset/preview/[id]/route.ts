@@ -1,3 +1,4 @@
+import { API_PREVIEW_BASE_URL } from "../../../../../lib/config";
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
 
@@ -16,7 +17,7 @@ export async function GET(
   const token = cookieStore.get("accessToken")?.value;
 
   const response = await fetch(
-    `https://localhost:7024/api/files/preview?FileId=${id}`,
+    `${API_PREVIEW_BASE_URL}/api/files/preview?FileId=${id}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,

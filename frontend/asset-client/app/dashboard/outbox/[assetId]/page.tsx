@@ -1,5 +1,6 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import Link from "next/link";
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
 import FileHeader from "@/app/components/file-header";
@@ -17,12 +18,13 @@ export default async function AssetDetailsPage({
   const { assetId } = await params;
 
   const result = await apiProxy(
-    `http://localhost:5139/api/share-details/${assetId}`,
+    `${API_BASE_URL}/api/share-details/${assetId}`,
     {
       method: "GET",
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
+      cache: "no-store",
     }
   );
 
@@ -31,7 +33,6 @@ export default async function AssetDetailsPage({
 
   return (
     <div className="relative h-full w-full overflow-y-auto px-4 py-8 sm:px-6 md:px-10">
-
       <div className="relative z-10 mx-auto w-full max-w-5xl space-y-6">
         {/* BACK NAVIGATION */}
         <div>
@@ -45,7 +46,7 @@ export default async function AssetDetailsPage({
 
         {/* MAIN FILE CARD */}
         <div className="rounded-3xl border border-zinc-800/80 bg-container/50 p-6 backdrop-blur-sm sm:p-8">
-          <FileHeader file={outboxDetails.asset} />
+          <FileHeader file={outboxDetails?.asset} />
 
           <div className="mt-8 border-t border-zinc-800/80 pt-6">
             <ActionButtons assetId={assetId} />

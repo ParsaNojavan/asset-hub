@@ -26,9 +26,12 @@ export function resolveMediaUrl(raw?: string | null): string {
   const trimmed = raw.trim();
   if (!trimmed) return "/images/default-avatar.png";
 
-  if (trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
-    return trimmed;
-  }
+  const Img = (
+    <img
+      src={`http://localhost:5027/${cacheBypassUrl}`}
+      className={`h-${size} w-${size} rounded-full object-cover`}
+    />
+  );
 
   if (trimmed.startsWith("/api/media/")) {
     return toProxiedMediaPath(trimmed);

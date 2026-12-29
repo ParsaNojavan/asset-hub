@@ -64,7 +64,7 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
     try {
       setIsDeleting(true);
       const res = await fetch(
-        `/api/asset/delete/${selectedAsset.id}`,
+        `http://localhost:3000/api/asset/delete/${selectedAsset.id}`,
         {
           method: "DELETE",
           credentials: "include",
@@ -91,7 +91,7 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
     try {
       setIsSharing(true);
       const res = await fetch(
-        `/api/asset/share/${selectedAsset.id}`,
+        `http://localhost:3000/api/asset/share/${selectedAsset.id}`,
         {
           method: "POST",
           credentials: "include",
@@ -265,7 +265,7 @@ export default function AssetGrid({ assets }: { assets: Asset[] }) {
         open={renameOpen}
         onClose={() => setRenameOpen(false)}
         Id={selectedAsset?.id}
-        endpoint="/api/asset/rename"
+        endpoint="http://localhost:3000/api/asset/rename"
       />
     </>
   );

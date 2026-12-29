@@ -34,8 +34,8 @@ export default async function MyAssetsPage({ searchParams }: Props) {
   const accessToken = cookieStore.get("accessToken")?.value;
 
   const endpoint = folderId
-    ? `${API_BASE_URL}/api/folder/${folderId}/contents`
-    : `${API_BASE_URL}/api/folder/me`;
+    ? `http://localhost:5139/api/folder/${folderId}/contents`
+    : "http://localhost:5139/api/folder/me";
 
   const res = await apiProxy(endpoint, {
     method: "GET",

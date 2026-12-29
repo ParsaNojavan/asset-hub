@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import {
+  User,
+  Mail,
+  Lock,
   Eye,
   EyeOff,
   ArrowRight,
@@ -71,19 +75,12 @@ export default function RegisterPage() {
         return;
       }
 
-      const token = extractToken(data);
-      persistAuthToken(token);
-
-      const user = data.user ?? data.data?.user ?? null;
-      if (user) {
-        setUser(user);
-      }
-
+      setUser(data.user);
       toast.success("Account created successfully!");
 
       setTimeout(() => {
-        window.location.replace("/dashboard");
-      }, 600);
+        router.push("/dashboard");
+      }, 1000);
     } catch {
       toast.error("Something went wrong");
     } finally {

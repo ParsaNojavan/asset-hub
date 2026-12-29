@@ -1,4 +1,3 @@
-import { API_BASE_URL } from "../../../../lib/config";
 import Link from "next/link";
 import { ArrowLeft, Download, Eye } from "lucide-react";
 import { cookies } from "next/headers";
@@ -18,12 +17,11 @@ export default async function AssetDetailsPage({
   const { assetId } = await params;
 
   const res = await apiProxy(
-    `${API_BASE_URL}/api/asset-details/${assetId}`,
+    `http://localhost:5139/api/asset-details/${assetId}`,
     {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
-      cache: "no-store",
     }
   );
 
@@ -32,6 +30,7 @@ export default async function AssetDetailsPage({
 
   return (
     <div className="relative h-full w-full overflow-y-auto px-4 py-8 sm:px-6 md:px-10">
+
       <div className="relative z-10 mx-auto w-full max-w-5xl space-y-6">
         {/* BACK NAVIGATION */}
         <div>
@@ -57,7 +56,7 @@ export default async function AssetDetailsPage({
               <span>Download File</span>
             </a>
 
-            {contentType && canPreview(contentType) && (
+            {canPreview(data.asset.contentType) && (
               <a
                 href={`/api/asset/preview/${assetId}`}
                 target="_blank"

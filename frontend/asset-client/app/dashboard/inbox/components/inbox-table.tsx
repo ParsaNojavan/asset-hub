@@ -83,12 +83,9 @@ export default async function InboxTable({
             {/* Sender + Action */}
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <SmartImage
-                  src={item.user.imgUrl}
+                <img
+                  src={`http://localhost:5027/${item.user.imgUrl}`}
                   alt={item.user.username}
-                  fallbackText={item.user.username || item.user.email || "U"}
-                  width={32}
-                  height={32}
                   className="h-8 w-8 shrink-0 rounded-full border border-zinc-700/80 bg-zinc-800 object-cover"
                 />
                 <div className="min-w-0">
@@ -139,12 +136,9 @@ export default async function InboxTable({
                   {/* Sender */}
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <SmartImage
-                        src={item.user.imgUrl}
+                      <img
+                        src={`http://localhost:5027/${item.user.imgUrl}`}
                         alt={item.user.username}
-                        fallbackText={item.user.username || item.user.email || "U"}
-                        width={36}
-                        height={36}
                         className="h-9 w-9 shrink-0 rounded-full border border-zinc-700/80 bg-zinc-800 object-cover"
                       />
                       <div className="flex flex-col">

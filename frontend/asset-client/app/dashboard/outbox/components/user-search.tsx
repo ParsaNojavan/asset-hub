@@ -1,6 +1,5 @@
 "use client";
 
-import { STORAGE_PUBLIC_URL } from "../../../../lib/config";
 import { X, Search, Plus, Check, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -77,7 +76,7 @@ export default function SearchModal({ open, onClose, assetId }: Props) {
       try {
         setLoading(true);
         const res = await fetch(
-          `/api/user/search-users?q=${encodeURIComponent(
+          `http://localhost:3000/api/user/search-users?q=${encodeURIComponent(
             query
           )}`,
           {
@@ -108,7 +107,7 @@ export default function SearchModal({ open, onClose, assetId }: Props) {
 
     try {
       setSubmitting(true);
-      const res = await fetch("/api/asset/share-asset", {
+      const res = await fetch("http://localhost:3000/api/asset/share-asset", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -212,7 +211,7 @@ export default function SearchModal({ open, onClose, assetId }: Props) {
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <img
-                      src={`${STORAGE_PUBLIC_URL}/${item.imgUrl}`}
+                      src={`http://localhost:5027/${item.imgUrl}`}
                       alt={item.username}
                       className="h-10 w-10 shrink-0 rounded-full border border-zinc-700/80 bg-zinc-800 object-cover"
                     />

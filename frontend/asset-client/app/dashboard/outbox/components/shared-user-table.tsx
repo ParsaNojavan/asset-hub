@@ -42,12 +42,9 @@ export default function SharedUsersTable({
             className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-container/50 p-4 backdrop-blur-sm"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <SmartImage
-                src={item.imgUrl}
+              <img
+                src={`http://localhost:5027/${item.imgUrl}`}
                 alt={item.username || item.email}
-                fallbackText={item.username || item.email || "U"}
-                width={36}
-                height={36}
                 className="h-9 w-9 shrink-0 rounded-full border border-zinc-700/80 bg-zinc-800 object-cover"
               />
               <div className="min-w-0">
@@ -81,12 +78,9 @@ export default function SharedUsersTable({
               >
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <SmartImage
-                      src={item.imgUrl}
+                    <img
+                      src={`http://localhost:5027/${item.imgUrl}`}
                       alt={item.username || item.email}
-                      fallbackText={item.username || item.email || "U"}
-                      width={36}
-                      height={36}
                       className="h-9 w-9 shrink-0 rounded-full border border-zinc-700/80 bg-zinc-800 object-cover"
                     />
                     <div className="flex flex-col">
@@ -100,7 +94,7 @@ export default function SharedUsersTable({
                   </div>
                 </td>
 
-                <td className="px-6 py-4 text-right">
+                <td className="px-6 py-4">
                   <DeleteUserButton userId={item.id} shareId={shareId} />
                 </td>
               </tr>

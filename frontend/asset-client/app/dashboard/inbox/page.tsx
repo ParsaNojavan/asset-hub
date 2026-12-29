@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../../../lib/config";
+import { Inbox } from "lucide-react";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
 import InboxTable from "@/app/dashboard/inbox/components/inbox-table";
@@ -15,12 +15,11 @@ export default async function InboxPage({
   const page = Number((await searchParams).page ?? "1") || 1;
 
   const res = await apiProxy(
-    `${API_BASE_URL}/api/share-details/inbox?page=${page}&pageSize=5`,
+    `http://localhost:5139/api/share-details/inbox?page=${page}&pageSize=5`,
     {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
-      cache: "no-store",
     }
   );
 
@@ -30,6 +29,7 @@ export default async function InboxPage({
 
   return (
     <div className="relative min-h-[calc(100vh-5rem)] overflow-hidden px-4 py-10 sm:px-6 md:px-10">
+
       <div className="relative z-10 mx-auto max-w-6xl space-y-8">
         {/* PAGE HEADER */}
         <div className="flex flex-col justify-between gap-4 border-b border-zinc-800/80 pb-6 sm:flex-row sm:items-end">

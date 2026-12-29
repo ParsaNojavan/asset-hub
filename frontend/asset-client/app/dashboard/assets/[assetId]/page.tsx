@@ -1,5 +1,5 @@
-import { API_BASE_URL } from "../../../../lib/config";
-import { Download, Eye } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Download, Eye } from "lucide-react";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
 import FileHeader from "@/app/components/file-header";
@@ -34,13 +34,16 @@ export default async function AssetDetailsPage({
   const segments = rawPath ? rawPath.split("/") : [];
   const breadcrumbs = ["root", ...segments.slice(1)];
 
-  const contentType: string = data?.asset?.contentType ?? "";
+  const backHref = data?.asset?.folderId
+    ? `/dashboard/assets?folderId=${data.asset.folderId}`
+    : "/dashboard/assets";
 
   return (
     <div className="relative h-full w-full overflow-y-auto px-4 py-8 sm:px-6 md:px-10">
       <div className="relative z-10 mx-auto w-full max-w-5xl space-y-6">
         {/* BACK NAVIGATION & BREADCRUMB */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
           <div className="text-sm text-zinc-400">
             <BreadcrumbBar
               breadcrumbs={breadcrumbs}
@@ -63,7 +66,7 @@ export default async function AssetDetailsPage({
               <span>Download File</span>
             </a>
 
-            {contentType && canPreview(contentType) && (
+            {canPreview(data.asset.contentType) && (
               <a
                 href={`/api/asset/preview/${assetId}`}
                 target="_blank"

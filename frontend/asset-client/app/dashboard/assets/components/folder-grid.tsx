@@ -160,7 +160,7 @@ export function FolderGrid({ folders }: { folders: folder[] }) {
         open={renameOpen}
         onClose={() => setRenameOpen(false)}
         Id={selectedFolder?.id}
-        endpoint="/api/folders/rename"
+        endpoint="http://localhost:3000/api/folders/rename"
       />
     </>
   );

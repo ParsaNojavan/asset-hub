@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import DeleteUserButton from "./delete-user-button";
+import { SmartImage } from "@/app/components/SmartImage";
 
 interface Reciver {
   id: string;

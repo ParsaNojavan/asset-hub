@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { cookies } from "next/headers";
 import { createIconGetter } from "@/utils/getIcon";
+import { SmartImage } from "@/app/components/SmartImage";
 
 interface File {
   asset: {

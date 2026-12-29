@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import apiProxy from "@/lib/apiProxy";
 import { cookies } from "next/headers";
 
@@ -14,7 +15,7 @@ export async function DELETE() {
     }
 
     const backendRes = await apiProxy(
-      `http://localhost:5139/api/user/delete`,
+      `${API_BASE_URL}/api/user/delete`,
       {
         method: "DELETE",
         headers: {

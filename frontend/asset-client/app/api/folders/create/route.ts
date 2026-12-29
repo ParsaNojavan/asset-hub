@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
     console.log("Body reached route handler:", body);
 
 
-    const res = await apiProxy("http://localhost:5139/api/folder/create", {
+    const res = await apiProxy(`${API_BASE_URL}/api/folder/create`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../lib/config";
 import AssetGrid from "@/app/dashboard/assets/components/asset-grid";
 import { BreadcrumbBar } from "@/app/components/breadcrumb";
 import { FolderGrid } from "@/app/dashboard/assets/components/folder-grid";

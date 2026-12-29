@@ -18,7 +18,7 @@ export default async function AssetDetailsPage({
   const { assetId } = await params;
 
   const res = await apiProxy(
-    `http://localhost:5139/api/asset-details/${assetId}`,
+    `${API_BASE_URL}/api/asset-details/${assetId}`,
     {
       method: "GET",
       headers: {

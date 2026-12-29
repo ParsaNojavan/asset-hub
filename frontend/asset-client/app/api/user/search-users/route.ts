@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import apiProxy from "@/lib/apiProxy";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
 
     // call backend
     const backend = await apiProxy(
-      `http://localhost:5139/api/user/search?query=${encodeURIComponent(q)}`,
+      `${API_BASE_URL}/api/user/search?query=${encodeURIComponent(q)}`,
       {
         method: "GET",
         headers: {

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
 
     console.log(payload)
 
-    const response = await apiProxy('http://localhost:5139/api/shares/share', {
+    const response = await apiProxy(`${API_BASE_URL}/api/shares/share`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${accessToken}`,

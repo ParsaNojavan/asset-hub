@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
@@ -17,7 +18,7 @@ export async function PUT(req: Request) {
     const body = await req.json();
 
     const backendRes = await apiProxy(
-      "http://localhost:5139/api/user/change-password",
+      `${API_BASE_URL}/api/user/change-password`,
       {
         method: "PUT",
         headers: {

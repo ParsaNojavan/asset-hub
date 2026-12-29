@@ -3,6 +3,7 @@ import Image from "next/image";
 import { cookies } from "next/headers";
 import { ArrowUpRight, Inbox } from "lucide-react";
 import { createIconGetter } from "@/utils/getIcon";
+import { SmartImage } from "@/app/components/SmartImage";
 
 interface InboxItem {
   asset: {

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
@@ -10,7 +11,7 @@ export async function PATCH(req: Request) {
 
     const formData = await req.formData();
 
-    const backendRes = await apiProxy("http://localhost:5139/api/user/update-profile", {
+    const backendRes = await apiProxy(`${API_BASE_URL}/api/user/update-profile`, {
       method: "PATCH",
       headers: {
         "Authorization": `Bearer ${accessToken}`,

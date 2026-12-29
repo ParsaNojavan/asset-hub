@@ -16,9 +16,27 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/app/stores/auth-store";
 
-export default function RegisterPage() {
-  const router = useRouter();
+function extractToken(payload: Record<string, unknown>): string | null {
+  const candidates = [
+    payload.accessToken,
+    payload.token,
+    (payload.data as Record<string, unknown> | undefined)?.accessToken,
+    (payload.data as Record<string, unknown> | undefined)?.token,
+  ];
+  for (const val of candidates) {
+    if (typeof val === "string" && val.length > 0) return val;
+  }
+  return null;
+}
 
+function persistAuthToken(token: string | null) {
+  if (!token || typeof window === "undefined") return;
+  localStorage.setItem("accessToken", token);
+  const isHttps = window.location.protocol === "https:";
+  document.cookie = `accessToken=${encodeURIComponent(token)}; Path=/; SameSite=Lax; Max-Age=86400${isHttps ? "; Secure" : ""}`;
+}
+
+export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,6 +60,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           username,
           email,

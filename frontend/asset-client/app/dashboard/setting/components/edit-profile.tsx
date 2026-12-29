@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { Camera, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import Modal from "@/app/components/modal";
+import { SmartImage } from "@/app/components/SmartImage";
 import { useAuthStore } from "@/app/stores/auth-store";
 
 interface ModalProps {
@@ -23,6 +24,23 @@ export default function EditProfileModal({ open, onClose }: ModalProps) {
   const [loading, setLoading] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setName(user?.userName ?? "");
+    setAvatarPreview(user?.imgUrl ?? "");
+    setAvatarFile(null);
+  }, [open, user?.userName, user?.imgUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
+    };
+  }, []);
 
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -30,6 +48,8 @@ export default function EditProfileModal({ open, onClose }: ModalProps) {
 
     setAvatarFile(file);
     const previewUrl = URL.createObjectURL(file);
+    blobUrlRef.current = previewUrl;
+    setAvatarFile(file);
     setAvatarPreview(previewUrl);
   }
 

@@ -1,10 +1,11 @@
+import { API_BASE_URL } from "../../../../../lib/config";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import apiProxy from "@/lib/apiProxy";
 
 export async function DELETE(
-  req: NextRequest,
-  { params }: { params: { shareId: string } }
+  _req: NextRequest,
+  context: { params: Promise<{ shareId: string }> }
 ) {
   try {
     const cookieStore = await cookies();
@@ -17,7 +18,7 @@ export async function DELETE(
       );
     }
 
-    const { shareId } = await params;
+    const { shareId } = await context.params;
 
     if (!shareId) {
       return NextResponse.json(
@@ -27,7 +28,7 @@ export async function DELETE(
     }
 
     const backendResponse = await apiProxy(
-      `http://localhost:5139/api/shares/unshare/${shareId}`,
+      `${API_BASE_URL}/api/shares/unshare/${shareId}`,
       {
         method: "DELETE",
         headers: {
@@ -44,16 +45,26 @@ export async function DELETE(
       );
     }
 
-    const result = await backendResponse.json();
+    // 204 No Content یا بدنه خالی را به صورت ایمن بخوان
+    let result: unknown = null;
+    if (backendResponse.status !== 204) {
+      const rawBody = await backendResponse.text();
+      if (rawBody) {
+        try {
+          result = JSON.parse(rawBody);
+        } catch {
+          result = rawBody;
+        }
+      }
+    }
 
     return NextResponse.json(
       { message: "Unshared successfully", data: result },
       { status: 200 }
     );
-
   } catch (err: any) {
     return NextResponse.json(
-      { error: "Server error", detail: err.message },
+      { error: "Server error", detail: err?.message ?? "Unknown error" },
       { status: 500 }
     );
   }

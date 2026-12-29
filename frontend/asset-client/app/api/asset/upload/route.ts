@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../../lib/config";
 // app/api/upload/route.ts
 
 export const runtime = "nodejs";
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
       path: backendFormData.get("path")
     });
 
-    const res = await apiProxy("http://localhost:5139/api/files/upload", {
+    const res = await apiProxy(`${API_BASE_URL}/api/files/upload`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken}`,
